@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Project OS</title>
+    <meta name="description" content="Organiza proyectos, tareas, incidencias y páginas desde una app personal que funciona sin conexión.">
+    <meta name="theme-color" content="#172026">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Project OS">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar" aria-label="Navegacion principal">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">P</div>
+          <div>
+            <strong>Project OS</strong>
+            <span>Laboratorio personal</span>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <button class="nav-item active" data-view="dashboard" title="Panel">
+            <span aria-hidden="true">⌂</span>
+            <span>Panel</span>
+          </button>
+          <button class="nav-item" data-view="projects" title="Proyectos">
+            <span aria-hidden="true">▦</span>
+            <span>Proyectos</span>
+          </button>
+          <button class="nav-item" data-view="lab" title="Laboratorio">
+            <span aria-hidden="true">✦</span>
+            <span>Lab</span>
+          </button>
+          <button class="nav-item" data-view="tasks" title="Tareas">
+            <span aria-hidden="true">☑</span>
+            <span>Tareas</span>
+          </button>
+          <button class="nav-item" data-view="bugs" title="Bugs">
+            <span aria-hidden="true">!</span>
+            <span>Bugs</span>
+          </button>
+          <button class="nav-item" data-view="decisions" title="Decisiones">
+            <span aria-hidden="true">◆</span>
+            <span>Decisiones</span>
+          </button>
+          <button class="nav-item" data-view="pages" title="GitHub Pages">
+            <span aria-hidden="true">◎</span>
+            <span>Pages</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-card">
+          <span class="eyebrow">Foco semanal</span>
+          <strong id="focusProject">Organizar sistema</strong>
+          <p id="focusText">Elige 3 avances pequenos y deja el resto aparcado.</p>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Sistema operativo de proyectos</p>
+            <h1 id="viewTitle">Panel de mando</h1>
+          </div>
+          <div class="top-actions">
+            <label class="search">
+              <span aria-hidden="true">⌕</span>
+              <input id="searchInput" type="search" placeholder="Buscar proyecto, bug, idea...">
+            </label>
+            <button class="icon-btn" id="exportBtn" title="Exportar datos" aria-label="Exportar datos">⇩</button>
+            <label class="icon-btn file-btn" title="Importar datos" aria-label="Importar datos">
+              ⇧
+              <input id="importInput" type="file" accept="application/json">
+            </label>
+            <button class="ghost-btn install-btn" id="installAppBtn" type="button" aria-label="Instalar Project OS en este dispositivo">Instalar</button>
+            <button class="primary-btn" id="newProjectBtn">+ Proyecto</button>
+          </div>
+        </header>
+
+        <section class="view active" id="dashboardView" data-title="Panel de mando">
+          <div class="metric-grid" id="metricGrid"></div>
+          <div class="two-column">
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">Radar</p>
+                  <h2>Proyectos activos</h2>
+                </div>
+                <select id="statusFilter" aria-label="Filtrar por estado">
+                  <option value="all">Todos</option>
+                  <option value="Activo">Activo</option>
+                  <option value="En pausa">En pausa</option>
+                  <option value="Prototipo">Prototipo</option>
+                  <option value="Lanzado">Lanzado</option>
+                </select>
+              </div>
+              <div class="project-list" id="dashboardProjects"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">Hoy</p>
+                  <h2>Cola inteligente</h2>
+                </div>
+                <button class="ghost-btn" id="rebalanceBtn">Reordenar</button>
+              </div>
+              <div class="stack-list" id="smartQueue"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="projectsView" data-title="Mapa de proyectos">
+          <div class="filters">
+            <button class="chip active" data-filter="all">Todo</button>
+            <button class="chip" data-filter="Activo">Activo</button>
+            <button class="chip" data-filter="Prototipo">Prototipo</button>
+            <button class="chip" data-filter="En pausa">En pausa</button>
+            <button class="chip" data-filter="Lanzado">Lanzado</button>
+          </div>
+          <div class="project-grid" id="projectGrid"></div>
+        </section>
+
+        <section class="view" id="labView" data-title="Laboratorio de ideas">
+          <div class="lab-layout">
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">Hipotesis</p>
+                  <h2>Zona de pruebas</h2>
+                </div>
+                <button class="primary-btn small" id="newExperimentBtn">+ Prueba</button>
+              </div>
+              <div class="kanban" id="experimentBoard"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">Incubadora</p>
+                  <h2>Ideas sueltas</h2>
+                </div>
+                <button class="primary-btn small" id="newIdeaBtn">+ Idea</button>
+              </div>
+              <div class="stack-list" id="ideaList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="tasksView" data-title="Tareas y mejoras">
+          <div class="table-panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Ejecucion</p>
+                <h2>Tareas abiertas</h2>
+              </div>
+              <button class="primary-btn small" id="newTaskBtn">+ Tarea</button>
+            </div>
+            <div class="work-table" id="taskTable"></div>
+          </div>
+        </section>
+
+        <section class="view" id="bugsView" data-title="Registro de bugs">
+          <div class="table-panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Calidad</p>
+                <h2>Bugs por prioridad</h2>
+              </div>
+              <button class="primary-btn small" id="newBugBtn">+ Bug</button>
+            </div>
+            <div class="work-table" id="bugTable"></div>
+          </div>
+        </section>
+
+        <section class="view" id="decisionsView" data-title="Memoria de decisiones">
+          <div class="table-panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Memoria externa</p>
+                <h2>Decisiones importantes</h2>
+              </div>
+              <button class="primary-btn small" id="newDecisionBtn">+ Decision</button>
+            </div>
+            <div class="stack-list" id="decisionList"></div>
+          </div>
+        </section>
+
+        <section class="view" id="pagesView" data-title="GitHub Pages">
+          <div class="panel-head" style="margin-bottom: 16px;">
+            <div>
+              <p class="eyebrow">Sitios publicados</p>
+              <h2>Mis GitHub Pages</h2>
+            </div>
+            <button class="primary-btn small" id="newPageBtn">+ Page</button>
+          </div>
+          <div class="page-grid" id="pageGrid"></div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="projectDialog" class="modal">
+      <form method="dialog" id="projectForm">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">Proyecto</p>
+            <h2 id="projectModalTitle">Nuevo proyecto</h2>
+          </div>
+          <button class="icon-btn" value="cancel" aria-label="Cerrar">×</button>
+        </div>
+        <input type="hidden" name="id">
+        <div class="form-grid">
+          <label>Nombre<input name="name" required></label>
+          <label>Estado
+            <select name="status">
+              <option>Activo</option>
+              <option>Prototipo</option>
+              <option>En pausa</option>
+              <option>Lanzado</option>
+            </select>
+          </label>
+          <label>Avance<input name="progress" type="number" min="0" max="100" required></label>
+          <label>Prioridad
+            <select name="priority">
+              <option>Alta</option>
+              <option>Media</option>
+              <option>Baja</option>
+            </select>
+          </label>
+          <label>Cliente / publico<input name="client"></label>
+          <label>Ruta o URL<input name="link"></label>
+          <label>Enlace GitHub<input name="githubLink" placeholder="https://github.com/..."></label>
+          <label>Enlace Netlify<input name="netlifyLink" placeholder="https://...netlify.app"></label>
+          <label class="wide">Proximo paso<input name="next"></label>
+          <label class="wide">Descripcion<textarea name="description" rows="3"></textarea></label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="ghost-btn" id="deleteProjectBtn" style="color: var(--red); display: none;">Eliminar</button>
+          <div style="flex: 1;"></div>
+          <button type="button" class="ghost-btn" value="cancel" onclick="document.getElementById('projectDialog').close()">Cancelar</button>
+          <button type="submit" class="primary-btn" value="default">Guardar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="installHelpDialog" class="modal install-help">
+      <form method="dialog">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">Project OS en el móvil</p>
+            <h2>Añadir a la pantalla de inicio</h2>
+          </div>
+          <button class="icon-btn" value="cancel" aria-label="Cerrar">×</button>
+        </div>
+        <p>La app guarda tus cambios en este dispositivo y conserva el panel básico disponible sin conexión.</p>
+        <ul>
+          <li><strong>iPhone o iPad:</strong> abre esta página en Safari, pulsa Compartir y elige «Añadir a pantalla de inicio».</li>
+          <li><strong>Android:</strong> abre el menú del navegador y elige «Instalar aplicación» o «Añadir a pantalla de inicio».</li>
+        </ul>
+        <div class="modal-actions">
+          <button class="primary-btn" value="default">Entendido</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="quickDialog" class="modal">
+      <form method="dialog" id="quickForm">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow" id="quickType">Entrada</p>
+            <h2 id="quickTitle">Nueva entrada</h2>
+          </div>
+          <button class="icon-btn" value="cancel" aria-label="Cerrar">×</button>
+        </div>
+        <input type="hidden" name="kind">
+        <div class="form-grid">
+          <label>Proyecto<select name="projectId" id="quickProject"></select></label>
+          <label>Prioridad / etapa
+            <select name="level">
+              <option>Alta</option>
+              <option>Media</option>
+              <option>Baja</option>
+              <option>Idea</option>
+              <option>Probando</option>
+              <option>Validado</option>
+            </select>
+          </label>
+          <label class="wide">Titulo<input name="title" required></label>
+          <label class="wide">Notas<textarea name="notes" rows="4"></textarea></label>
+        </div>
+        <div class="modal-actions">
+          <button class="ghost-btn" value="cancel">Cancelar</button>
+          <button class="primary-btn" value="default">Guardar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="pageDialog" class="modal">
+      <form method="dialog" id="pageForm">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">GitHub Page</p>
+            <h2 id="pageModalTitle">Nueva página</h2>
+          </div>
+          <button class="icon-btn" value="cancel" aria-label="Cerrar">×</button>
+        </div>
+        <input type="hidden" name="id">
+        <div class="form-grid">
+          <label>Nombre<input name="name" required></label>
+          <label class="wide">URL del Repositorio<input name="repo" placeholder="https://github.com/..." required></label>
+          <label class="wide">URL de GitHub Pages<input name="url" placeholder="https://...github.io/..."></label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="ghost-btn" id="deletePageBtn" style="color: var(--red); display: none;">Eliminar</button>
+          <div style="flex: 1;"></div>
+          <button type="button" class="ghost-btn" value="cancel" onclick="document.getElementById('pageDialog').close()">Cancelar</button>
+          <button type="submit" class="primary-btn" value="default">Guardar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <template id="emptyTemplate">
+      <div class="empty-state">
+        <strong>Nada por aqui todavia</strong>
+        <p>Crea una entrada nueva o importa tu archivo de Project OS.</p>
+      </div>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
